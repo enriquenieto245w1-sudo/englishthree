@@ -1,0 +1,902 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>English Tree — Tabla de Posiciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Caveat:wght@600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #FBF6EA;
+  --cream-panel: #FFFDF6;
+  --forest: #1F4D3A;
+  --forest-deep: #163527;
+  --sage: #4B7A5B;
+  --terracotta: #D97F3D;
+  --terracotta-dark: #B9642A;
+
+  --board-bg: #0B2B21;
+  --board-panel: #0F3A2B;
+  --board-line: #1E5A42;
+  --neon: #3FE08A;
+  --neon-dim: rgba(63, 224, 138, 0.16);
+  --gold: #E8B84B;
+  --silver: #C7CCD6;
+  --bronze: #CF8A4F;
+  --red-relegation: #E3543F;
+
+  --font-display: "Baloo 2", sans-serif;
+  --font-script: "Caveat", cursive;
+  --font-body: "Inter", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--cream);
+  color: var(--forest);
+  font-family: var(--font-body);
+  min-height: 100vh;
+}
+
+/* ================= HERO ================= */
+.hero {
+  padding: 48px 20px 40px;
+  display: flex;
+  justify-content: center;
+}
+
+.hero__frame {
+  width: 100%;
+  max-width: 640px;
+  background: var(--cream-panel);
+  border: 3px solid var(--forest);
+  border-radius: 20px;
+  padding: 20px 32px 36px;
+  text-align: center;
+  position: relative;
+  box-shadow: 0 10px 0 -4px rgba(31, 77, 58, 0.08);
+}
+
+.hero__mascota {
+  width: 132px;
+  margin: -84px auto 4px;
+}
+.mascota-svg { width: 100%; height: auto; display: block; filter: drop-shadow(0 6px 6px rgba(31,77,58,0.18)); }
+
+.hero__eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--sage);
+  margin-bottom: 6px;
+}
+
+.hero__title {
+  margin: 0 0 10px;
+  line-height: 0.98;
+}
+
+.hero__title-outline {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 800;
+  font-size: clamp(38px, 9vw, 58px);
+  color: var(--sage);
+  -webkit-text-stroke: 2px var(--forest);
+  text-shadow:
+    0 2px 0 var(--forest),
+    0 4px 0 var(--forest);
+  letter-spacing: 0.01em;
+}
+
+.hero__tagline {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-style: italic;
+  font-size: 15px;
+  letter-spacing: 0.01em;
+  color: var(--terracotta);
+  text-shadow:
+    -1px -1px 0 var(--cream-panel),
+    1px -1px 0 var(--cream-panel),
+    -1px 1px 0 var(--cream-panel),
+    1px 1px 0 var(--cream-panel);
+  margin: 0 0 4px;
+  text-transform: uppercase;
+}
+
+.hero__script {
+  font-family: var(--font-script);
+  font-weight: 700;
+  font-size: 40px;
+  color: var(--forest);
+  margin: 0 0 22px;
+}
+
+/* ================= Buttons ================= */
+.btn {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: 15px;
+  padding: 12px 22px;
+  border-radius: 10px;
+  border: 2px solid transparent;
+  cursor: pointer;
+  transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+}
+.btn:active { transform: scale(0.97); }
+.btn:focus-visible { outline: 2px solid var(--terracotta); outline-offset: 2px; }
+
+.btn--primary {
+  background: var(--forest);
+  color: var(--cream);
+  border-color: var(--forest);
+}
+.btn--primary:hover { background: var(--forest-deep); }
+
+.btn--ghost {
+  background: transparent;
+  border-color: var(--forest);
+  color: var(--forest);
+}
+.btn--ghost:hover { background: rgba(31, 77, 58, 0.06); }
+
+.btn--danger {
+  background: var(--red-relegation);
+  color: #2a0a05;
+  border-color: var(--red-relegation);
+}
+.btn--danger:hover { filter: brightness(1.08); }
+
+.btn--icon {
+  background: transparent;
+  border: 1px solid var(--board-line);
+  color: #9FD9BC;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1;
+}
+.btn--icon:hover { border-color: var(--neon); color: var(--neon); }
+.btn--icon.danger:hover { border-color: var(--red-relegation); color: var(--red-relegation); }
+
+/* ================= Board section ================= */
+.board {
+  max-width: 760px;
+  margin: 0 auto 80px;
+  padding: 0 20px;
+}
+
+.board__header {
+  text-align: center;
+  margin-bottom: 16px;
+}
+
+.board__title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 24px;
+  color: var(--forest);
+  margin: 0 0 2px;
+}
+
+.board__subtitle {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sage);
+  margin: 0;
+}
+
+/* dark neon panel, inspired by the DuoCards-style scoreboard */
+.board__panel {
+  background: var(--board-bg);
+  background-image: linear-gradient(180deg, rgba(63,224,138,0.05), transparent 30%);
+  border: 3px solid var(--forest);
+  border-radius: 18px;
+  padding: 18px;
+}
+
+.board__head {
+  display: grid;
+  grid-template-columns: 46px 1.6fr repeat(4, 0.8fr) 0.9fr 64px;
+  gap: 6px;
+  padding: 0 12px 10px;
+  font-family: var(--font-mono);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7FB89C;
+}
+
+.col--stat, .col--total { text-align: center; }
+
+.board__list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.row {
+  display: grid;
+  grid-template-columns: 46px 1.6fr repeat(4, 0.8fr) 0.9fr 64px;
+  gap: 6px;
+  align-items: center;
+  background: var(--board-panel);
+  border: 1px solid var(--board-line);
+  border-radius: 10px;
+  padding: 10px 12px;
+  animation: rise 0.35s ease both;
+}
+
+.row--linea-descenso { margin-top: 16px; position: relative; }
+.row--linea-descenso::before {
+  content: "";
+  position: absolute;
+  top: -11px;
+  left: 4px;
+  right: 4px;
+  border-top: 2px dashed var(--red-relegation);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.row--gold   { border-color: var(--gold); box-shadow: inset 3px 0 0 var(--gold); }
+.row--silver { border-color: var(--silver); box-shadow: inset 3px 0 0 var(--silver); }
+.row--bronze { border-color: var(--bronze); box-shadow: inset 3px 0 0 var(--bronze); }
+
+.rank {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 18px;
+  color: #DDEAE2;
+}
+.row--gold .rank   { color: var(--gold); }
+.row--silver .rank { color: var(--silver); }
+.row--bronze .rank { color: var(--bronze); }
+
+.trend {
+  font-size: 11px;
+  line-height: 1;
+}
+.trend--up { color: var(--neon); }
+.trend--down { color: var(--red-relegation); }
+.trend--same { color: #4C7263; }
+
+.name-cell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.avatar {
+  flex: none;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--forest);
+  color: var(--cream);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.name {
+  font-weight: 600;
+  font-size: 14px;
+  color: #F3FBF6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.stat-pill {
+  font-family: var(--font-mono);
+  font-weight: 600;
+  font-size: 13px;
+  text-align: center;
+  color: #EAFBF2;
+  background: var(--neon-dim);
+  border-radius: 6px;
+  padding: 4px 2px;
+}
+
+.total {
+  font-family: var(--font-mono);
+  font-weight: 700;
+  font-size: 15px;
+  text-align: center;
+  color: var(--neon);
+}
+
+.row-actions {
+  display: flex;
+  gap: 5px;
+  justify-content: flex-end;
+}
+
+/* ================= Empty state ================= */
+.empty-state {
+  text-align: center;
+  padding: 48px 16px;
+  border: 1px dashed var(--board-line);
+  border-radius: 12px;
+  color: #7FB89C;
+}
+.empty-state__title {
+  font-weight: 600;
+  color: #EAFBF2;
+  margin: 0 0 6px;
+  font-family: var(--font-display);
+}
+.empty-state__hint { margin: 0; font-size: 13px; }
+
+/* ================= Modal ================= */
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 43, 33, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  z-index: 50;
+}
+.overlay[hidden] { display: none; }
+
+.modal {
+  background: var(--cream-panel);
+  border: 3px solid var(--forest);
+  border-radius: 16px;
+  width: 100%;
+  max-width: 400px;
+  padding: 26px;
+  animation: rise 0.2s ease both;
+}
+
+.modal--small { max-width: 340px; }
+
+.modal h2 {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--forest);
+  margin: 0 0 18px;
+}
+
+.modal__text {
+  color: var(--sage);
+  font-size: 14px;
+  margin: 0 0 20px;
+}
+
+.field { display: block; margin-bottom: 14px; }
+
+.field-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.field__label {
+  display: block;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--sage);
+  margin-bottom: 5px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.field input {
+  width: 100%;
+  background: var(--cream);
+  border: 1.5px solid var(--forest);
+  border-radius: 8px;
+  padding: 10px 11px;
+  color: var(--forest);
+  font-family: var(--font-body);
+  font-size: 15px;
+}
+
+.field input:focus-visible {
+  outline: none;
+  border-color: var(--terracotta);
+}
+
+.form-error {
+  color: var(--red-relegation);
+  font-size: 13px;
+  margin: -4px 0 14px;
+}
+
+.modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* ================= Responsive ================= */
+@media (max-width: 620px) {
+  .board__head { display: none; }
+  .row {
+    grid-template-columns: 32px 1fr 60px;
+    grid-template-areas:
+      "rank name total"
+      "rank stats stats"
+      "rank actions actions";
+    row-gap: 6px;
+  }
+  .rank { grid-area: rank; align-self: start; }
+  .name-cell { grid-area: name; }
+  .total { grid-area: total; text-align: right; }
+  .stat-pill { display: none; }
+  .row::after {
+    grid-area: stats;
+    content: attr(data-stats);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    color: #9FD9BC;
+  }
+  .row-actions { grid-area: actions; justify-content: flex-start; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .row, .modal { animation: none; }
+}
+
+</style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="hero__frame">
+      <div class="hero__mascota" aria-hidden="true">
+        <svg viewBox="0 -20 220 320" class="mascota-svg">
+          <ellipse cx="112" cy="286" rx="50" ry="9" fill="#1F4D3A" opacity="0.14"/>
+
+          <line x1="128" y1="198" x2="134" y2="232" stroke="#B9793C" stroke-width="9" stroke-linecap="round"/>
+          <line x1="134" y1="232" x2="142" y2="260" stroke="#B9793C" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="128" cy="198" r="7" fill="#8F5A28"/>
+          <circle cx="134" cy="232" r="7" fill="#8F5A28"/>
+          <ellipse cx="146" cy="264" rx="13" ry="7" fill="#8F5A28"/>
+
+          <line x1="102" y1="198" x2="96" y2="230" stroke="#C6883F" stroke-width="9" stroke-linecap="round"/>
+          <line x1="96" y1="230" x2="88" y2="258" stroke="#C6883F" stroke-width="9" stroke-linecap="round"/>
+          <circle cx="102" cy="198" r="7" fill="#B9793C"/>
+          <circle cx="96" cy="230" r="7" fill="#B9793C"/>
+          <ellipse cx="84" cy="262" rx="13" ry="7" fill="#B9793C"/>
+
+          <line x1="144" y1="152" x2="153" y2="178" stroke="#B9793C" stroke-width="8" stroke-linecap="round"/>
+          <line x1="153" y1="178" x2="150" y2="200" stroke="#B9793C" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="144" cy="152" r="6.5" fill="#8F5A28"/>
+          <circle cx="153" cy="178" r="6.5" fill="#8F5A28"/>
+          <circle cx="150" cy="200" r="7.5" fill="#8F5A28"/>
+
+          <path d="M94 116 L144 116 L150 202 Q119 216 88 202 Z" fill="#C6883F"/>
+          <path d="M101 120 Q99 158 97 198" stroke="#8F5A28" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.5"/>
+          <path d="M137 120 Q140 158 142 198" stroke="#8F5A28" stroke-width="2.6" fill="none" stroke-linecap="round" opacity="0.5"/>
+
+          <circle cx="107" cy="146" r="6.5" fill="#20281F"/>
+          <circle cx="131" cy="146" r="6.5" fill="#20281F"/>
+          <circle cx="109.3" cy="143.7" r="2" fill="#fff"/>
+          <circle cx="133.3" cy="143.7" r="2" fill="#fff"/>
+          <path d="M103 164 Q119 178 135 164" stroke="#20281F" stroke-width="4.5" fill="none" stroke-linecap="round"/>
+          <ellipse cx="98" cy="156" rx="7" ry="4.5" fill="#E39257" opacity="0.5"/>
+          <ellipse cx="140" cy="156" rx="7" ry="4.5" fill="#E39257" opacity="0.5"/>
+
+          <line x1="91" y1="138" x2="70" y2="118" stroke="#C6883F" stroke-width="8" stroke-linecap="round"/>
+          <line x1="70" y1="118" x2="60" y2="92" stroke="#C6883F" stroke-width="8" stroke-linecap="round"/>
+          <circle cx="91" cy="138" r="6.5" fill="#B9793C"/>
+          <circle cx="70" cy="118" r="6.5" fill="#B9793C"/>
+          <circle cx="60" cy="92" r="7.5" fill="#B9793C"/>
+
+          <path d="M86 112 Q96 130 86 146 Q102 138 119 150 Q136 138 152 146 Q142 130 152 112 Z"
+                fill="#3E7F55" stroke="#1F4D3A" stroke-width="2.6" stroke-linejoin="round"/>
+
+          <g fill="#2F6B4A" stroke="#1F4D3A" stroke-width="2.6" stroke-linejoin="round">
+            <circle cx="78" cy="125.5" r="24.6"/>
+            <circle cx="90.8" cy="131" r="21.6"/>
+            <circle cx="109" cy="134.1" r="24.6"/>
+            <circle cx="129" cy="134.1" r="21.6"/>
+            <circle cx="147.2" cy="131" r="24.6"/>
+            <circle cx="160" cy="125.5" r="21.6"/>
+            <circle cx="119" cy="107.5" r="30"/>
+          </g>
+
+          <g fill="#3B8058" stroke="#1F4D3A" stroke-width="2.6" stroke-linejoin="round">
+            <circle cx="89.6" cy="87.7" r="16.6"/>
+            <circle cx="101.8" cy="92.8" r="18.9"/>
+            <circle cx="119" cy="94.7" r="16.6"/>
+            <circle cx="136.2" cy="92.8" r="18.9"/>
+            <circle cx="148.4" cy="87.7" r="16.6"/>
+            <circle cx="119" cy="73.95" r="23"/>
+          </g>
+
+          <g fill="#4B9367" stroke="#1F4D3A" stroke-width="2.6" stroke-linejoin="round">
+            <circle cx="101.2" cy="56" r="13.1"/>
+            <circle cx="111.8" cy="60.2" r="11.5"/>
+            <circle cx="126.2" cy="60.2" r="13.1"/>
+            <circle cx="136.8" cy="56" r="11.5"/>
+            <circle cx="119" cy="46.4" r="16"/>
+          </g>
+
+          <ellipse cx="106" cy="42" rx="5" ry="8" fill="#8FCB9F" opacity="0.5" transform="rotate(-20 106 42)"/>
+          <ellipse cx="98" cy="82" rx="6" ry="10" fill="#8FCB9F" opacity="0.4" transform="rotate(-15 98 82)"/>
+          <ellipse cx="92" cy="118" rx="7" ry="12" fill="#8FCB9F" opacity="0.35" transform="rotate(-15 92 118)"/>
+
+          <ellipse cx="119" cy="26" rx="46" ry="10" fill="#B9642A"/>
+          <ellipse cx="119" cy="24" rx="46" ry="9" fill="#D97F3D"/>
+          <path d="M96 24 Q119 2 142 24 Q142 12 119 8 Q96 12 96 24 Z" fill="#C6733A"/>
+          <ellipse cx="119" cy="8" rx="16" ry="5.5" fill="#B9642A"/>
+        </svg>
+      </div>
+
+      <div class="hero__eyebrow">English Tree</div>
+      <h1 class="hero__title">
+        <span class="hero__title-outline">Tabla de</span>
+        <span class="hero__title-outline">Posiciones</span>
+      </h1>
+      <p class="hero__tagline">Habla con fluidez · Habla con confianza</p>
+      <p class="hero__script">Naturalmente</p>
+
+      <button id="btnAbrirForm" class="btn btn--primary">+ Agregar participante</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="board" aria-label="Tabla de posiciones">
+      <div class="board__header">
+        <h2 class="board__title">The English Tree League</h2>
+        <p class="board__subtitle">Semana en curso</p>
+      </div>
+
+      <div class="board__panel">
+        <div class="board__head">
+          <span class="col col--rank">Pos</span>
+          <span class="col col--name">Participante</span>
+          <span class="col col--stat">Racha</span>
+          <span class="col col--stat">Flamas</span>
+          <span class="col col--stat">Palabras</span>
+          <span class="col col--stat">Bono</span>
+          <span class="col col--total">Total</span>
+          <span class="col col--actions" aria-hidden="true"></span>
+        </div>
+
+        <ol id="listaParticipantes" class="board__list"></ol>
+
+        <div id="estadoVacio" class="empty-state" hidden>
+          <p class="empty-state__title">Aún no hay nadie en la liga.</p>
+          <p class="empty-state__hint">Agrega el primer participante para empezar a puntuar.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Modal: agregar / editar participante -->
+  <div id="overlay" class="overlay" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="modalTitulo">
+      <h2 id="modalTitulo">Agregar participante</h2>
+      <form id="formParticipante" novalidate>
+        <input type="hidden" id="participanteId">
+
+        <label class="field">
+          <span class="field__label">Nombre</span>
+          <input type="text" id="inputNombre" placeholder="Ej. María Fernández" required maxlength="40" autocomplete="off">
+        </label>
+
+        <div class="field-grid">
+          <label class="field">
+            <span class="field__label">Racha</span>
+            <input type="number" id="inputRacha" placeholder="0" required step="1" min="0">
+          </label>
+          <label class="field">
+            <span class="field__label">Flamas</span>
+            <input type="number" id="inputFlamas" placeholder="0" required step="1" min="0">
+          </label>
+          <label class="field">
+            <span class="field__label">Palabras</span>
+            <input type="number" id="inputPalabras" placeholder="0" required step="1" min="0">
+          </label>
+          <label class="field">
+            <span class="field__label">Bono</span>
+            <input type="number" id="inputBono" placeholder="0" required step="1" min="0">
+          </label>
+        </div>
+
+        <p id="formError" class="form-error" hidden></p>
+
+        <div class="modal__actions">
+          <button type="button" id="btnCancelar" class="btn btn--ghost">Cancelar</button>
+          <button type="submit" class="btn btn--primary">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Confirmación de borrado -->
+  <div id="overlayBorrar" class="overlay" hidden>
+    <div class="modal modal--small" role="dialog" aria-modal="true">
+      <h2>Quitar del marcador</h2>
+      <p id="textoBorrar" class="modal__text"></p>
+      <div class="modal__actions">
+        <button type="button" id="btnCancelarBorrar" class="btn btn--ghost">Cancelar</button>
+        <button type="button" id="btnConfirmarBorrar" class="btn btn--danger">Quitar</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+// ---------- Almacenamiento ----------
+const STORAGE_KEY = "english_tree_liga";
+
+function cargarParticipantes() {
+  try {
+    const datos = localStorage.getItem(STORAGE_KEY);
+    return datos ? JSON.parse(datos) : [];
+  } catch (e) {
+    console.error("No se pudo leer el almacenamiento:", e);
+    return [];
+  }
+}
+
+function guardarParticipantes(lista) {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(lista));
+}
+
+let participantes = cargarParticipantes();
+
+// ---------- Elementos ----------
+const listaEl = document.getElementById("listaParticipantes");
+const estadoVacioEl = document.getElementById("estadoVacio");
+
+const overlay = document.getElementById("overlay");
+const modalTitulo = document.getElementById("modalTitulo");
+const form = document.getElementById("formParticipante");
+const inputId = document.getElementById("participanteId");
+const inputNombre = document.getElementById("inputNombre");
+const inputRacha = document.getElementById("inputRacha");
+const inputFlamas = document.getElementById("inputFlamas");
+const inputPalabras = document.getElementById("inputPalabras");
+const inputBono = document.getElementById("inputBono");
+const formError = document.getElementById("formError");
+
+const overlayBorrar = document.getElementById("overlayBorrar");
+const textoBorrar = document.getElementById("textoBorrar");
+let idAEliminar = null;
+
+function calcularTotal(p) {
+  return (p.racha || 0) + (p.flamas || 0) + (p.palabras || 0) + (p.bono || 0);
+}
+
+// Número de puestos en "zona de descenso" (se marcan con línea punteada roja)
+const ZONA_DESCENSO = 1;
+
+// ---------- Render ----------
+function renderizar() {
+  const ordenados = [...participantes].sort((a, b) => calcularTotal(b) - calcularTotal(a));
+
+  listaEl.innerHTML = "";
+
+  if (ordenados.length === 0) {
+    estadoVacioEl.hidden = false;
+    return;
+  }
+  estadoVacioEl.hidden = true;
+
+  const mostrarLineaDescenso = ordenados.length > 3;
+  const posicionLineaDescenso = ordenados.length - ZONA_DESCENSO; // índice donde empieza la zona baja
+
+  ordenados.forEach((p, index) => {
+    const posicion = index + 1;
+    const total = calcularTotal(p);
+    const rankAnterior = p.rankAnterior;
+
+    let flecha = '<span class="trend trend--same">—</span>';
+    if (typeof rankAnterior === "number") {
+      if (posicion < rankAnterior) flecha = '<span class="trend trend--up">▲</span>';
+      else if (posicion > rankAnterior) flecha = '<span class="trend trend--down">▼</span>';
+    }
+
+    const li = document.createElement("li");
+    li.className = "row";
+    if (posicion === 1) li.classList.add("row--gold");
+    else if (posicion === 2) li.classList.add("row--silver");
+    else if (posicion === 3) li.classList.add("row--bronze");
+
+    if (mostrarLineaDescenso && index === posicionLineaDescenso) {
+      li.classList.add("row--linea-descenso");
+    }
+
+    const inicial = (p.nombre || "?").trim().charAt(0).toUpperCase();
+
+    li.dataset.stats = `Racha ${p.racha || 0} · Flamas ${p.flamas || 0} · Palabras ${p.palabras || 0} · Bono ${p.bono || 0}`;
+
+    li.innerHTML = `
+      <span class="rank">${flecha}${posicion}</span>
+      <span class="name-cell">
+        <span class="avatar">${escaparHTML(inicial)}</span>
+        <span class="name">${escaparHTML(p.nombre)}</span>
+      </span>
+      <span class="stat-pill">${p.racha || 0}</span>
+      <span class="stat-pill">${p.flamas || 0}</span>
+      <span class="stat-pill">${p.palabras || 0}</span>
+      <span class="stat-pill">${p.bono || 0}</span>
+      <span class="total">${total}</span>
+      <span class="row-actions">
+        <button class="btn--icon" title="Editar" data-accion="editar" data-id="${p.id}">✎</button>
+        <button class="btn--icon danger" title="Quitar" data-accion="borrar" data-id="${p.id}">✕</button>
+      </span>
+    `;
+    listaEl.appendChild(li);
+
+    // Guardamos el rango actual para poder comparar en el próximo render
+    p.rankAnterior = posicion;
+  });
+
+  guardarParticipantes(participantes);
+}
+
+function escaparHTML(texto) {
+  const div = document.createElement("div");
+  div.textContent = texto;
+  return div.innerHTML;
+}
+
+// ---------- Modal agregar/editar ----------
+function abrirFormulario(participante = null) {
+  form.reset();
+  formError.hidden = true;
+
+  if (participante) {
+    modalTitulo.textContent = "Editar participante";
+    inputId.value = participante.id;
+    inputNombre.value = participante.nombre;
+    inputRacha.value = participante.racha || 0;
+    inputFlamas.value = participante.flamas || 0;
+    inputPalabras.value = participante.palabras || 0;
+    inputBono.value = participante.bono || 0;
+  } else {
+    modalTitulo.textContent = "Agregar participante";
+    inputId.value = "";
+    inputRacha.value = 0;
+    inputFlamas.value = 0;
+    inputPalabras.value = 0;
+    inputBono.value = 0;
+  }
+
+  overlay.hidden = false;
+  inputNombre.focus();
+}
+
+function cerrarFormulario() {
+  overlay.hidden = true;
+}
+
+document.getElementById("btnAbrirForm").addEventListener("click", () => abrirFormulario());
+document.getElementById("btnCancelar").addEventListener("click", cerrarFormulario);
+overlay.addEventListener("click", (e) => { if (e.target === overlay) cerrarFormulario(); });
+
+form.addEventListener("submit", (e) => {
+  e.preventDefault();
+
+  const nombre = inputNombre.value.trim();
+  const racha = Number(inputRacha.value);
+  const flamas = Number(inputFlamas.value);
+  const palabras = Number(inputPalabras.value);
+  const bono = Number(inputBono.value);
+
+  if (!nombre) {
+    formError.textContent = "Escribe un nombre.";
+    formError.hidden = false;
+    return;
+  }
+  const numeros = [racha, flamas, palabras, bono];
+  if (numeros.some((n) => !Number.isFinite(n) || n < 0)) {
+    formError.textContent = "Los valores numéricos deben ser 0 o más.";
+    formError.hidden = false;
+    return;
+  }
+
+  const idExistente = inputId.value;
+
+  if (idExistente) {
+    const p = participantes.find((x) => x.id === idExistente);
+    if (p) {
+      p.nombre = nombre;
+      p.racha = racha;
+      p.flamas = flamas;
+      p.palabras = palabras;
+      p.bono = bono;
+    }
+  } else {
+    participantes.push({
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+      nombre,
+      racha,
+      flamas,
+      palabras,
+      bono,
+      rankAnterior: undefined,
+    });
+  }
+
+  renderizar();
+  cerrarFormulario();
+});
+
+// ---------- Editar / borrar desde la tabla ----------
+listaEl.addEventListener("click", (e) => {
+  const boton = e.target.closest("button[data-accion]");
+  if (!boton) return;
+
+  const id = boton.dataset.id;
+  const participante = participantes.find((p) => p.id === id);
+  if (!participante) return;
+
+  if (boton.dataset.accion === "editar") {
+    abrirFormulario(participante);
+  } else if (boton.dataset.accion === "borrar") {
+    idAEliminar = id;
+    textoBorrar.textContent = `¿Quitar a "${participante.nombre}" del marcador? Esta acción no se puede deshacer.`;
+    overlayBorrar.hidden = false;
+  }
+});
+
+document.getElementById("btnCancelarBorrar").addEventListener("click", () => {
+  overlayBorrar.hidden = true;
+  idAEliminar = null;
+});
+
+document.getElementById("btnConfirmarBorrar").addEventListener("click", () => {
+  participantes = participantes.filter((p) => p.id !== idAEliminar);
+  renderizar();
+  overlayBorrar.hidden = true;
+  idAEliminar = null;
+});
+
+overlayBorrar.addEventListener("click", (e) => {
+  if (e.target === overlayBorrar) {
+    overlayBorrar.hidden = true;
+    idAEliminar = null;
+  }
+});
+
+// ---------- Cerrar modales con Escape ----------
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    cerrarFormulario();
+    overlayBorrar.hidden = true;
+  }
+});
+
+// ---------- Inicio ----------
+renderizar();
+
+</script>
+</body>
+</html>
